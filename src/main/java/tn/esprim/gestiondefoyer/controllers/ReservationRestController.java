@@ -5,6 +5,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprim.gestiondefoyer.entity.Reservation;
 import tn.esprim.gestiondefoyer.services.IReservationService;
+import tn.esprim.gestiondefoyer.entity.Chambre;
+import tn.esprim.gestiondefoyer.entity.TypeChambre;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.util.Date;
 
 import java.util.List;
 
@@ -54,4 +58,59 @@ public class ReservationRestController {
         reservationService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
+    // 1. Ajouter une reservation
+    @PostMapping("/ajouter")
+    public ResponseEntity<Reservation> ajouterReservation(
+            @RequestParam Long idBloc,
+            @RequestParam Long cinEtudiant) {
+
+        return ResponseEntity.ok(
+                reservationService.ajouterReservation(idBloc, cinEtudiant)
+        );
+    }
+
+    // 2. Annuler une reservation
+    @PutMapping("/annuler")
+    public ResponseEntity<Reservation> annulerReservation(
+            @RequestParam Long cinEtudiant) {
+
+        return ResponseEntity.ok(
+                reservationService.annulerReservation(cinEtudiant)
+        );
+    }
+
+    // 3. Reservations par annee et universite
+    @GetMapping("/universite")
+    public ResponseEntity<List<Reservation>>
+    getReservationParAnneeUniversitaireEtNomUniversite(
+            @RequestParam
+            @DateTimeFormat(pattern = "yyyy-MM-dd")
+            Date anneeUniversite,
+
+            @RequestParam String nomUniversite) {
+
+        return ResponseEntity.ok(
+                reservationService
+                        .getReservationParAnneeUniversitaireEtNomUniversite(
+                                anneeUniversite, nomUniversite
+                        )
+        );
+    }
+
+    // 4. Chambres non reservees
+    @GetMapping("/chambres-non-reservees")
+    public ResponseEntity<List<Chambre>>
+    getChambresNonReserveParNomUniversiteEtTypeChambre(
+            @RequestParam String nomUniversite,
+            @RequestParam TypeChambre type) {
+
+        return ResponseEntity.ok(
+                reservationService
+                        .getChambresNonReserveParNomUniversiteEtTypeChambre(
+                                nomUniversite, type
+                        )
+        );
+    }
+
 }
